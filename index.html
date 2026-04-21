@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家人生日倒计时</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f9fc;padding:20px;text-align:center}
+.container{max-width:600px;margin:0 auto}
+.birthday{background:white;padding:15px;margin:10px 0;border-radius:10px;box-shadow:0 2px 5px rgba(0,0,0,0.1)}
+.name{font-size:20px;font-weight:bold}
+.count{color:#ff4081;font-size:18px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎂 家人生日倒计时</h1>
+<div id="birthdays"></div>
+</div>
+
+<script>
+// 在这里修改家人的生日
+const family = [
+  { name: "爸爸", birthday: "1980-05-20" },
+  { name: "妈妈", birthday: "1981-11-15" },
+  { name: "爷爷", birthday: "1955-03-10" },
+  { name: "奶奶", birthday: "1956-07-25" },
+];
+
+function getDaysLeft(birthStr) {
+  const today = new Date();
+  const birth = new Date(birthStr);
+  birth.setFullYear(today.getFullYear());
+  if (birth < today) birth.setFullYear(today.getFullYear() + 1);
+  const diff = birth - today;
+  return Math.ceil(diff / (1000 * 60 * 60 * 24));
+}
+
+function showCountdown() {
+  const box = document.getElementById("birthdays");
+  box.innerHTML = "";
+  family.forEach(p => {
+    const days = getDaysLeft(p.birthday);
+    box.innerHTML += `
+      <div class="birthday">
+        <div class="name">${p.name}</div>
+        <div class="count">还有 ${days} 天过生日 🎉</div>
+      </div>
+    `;
+  });
+}
+
+showCountdown();
+</script>
+</body>
+</html>
