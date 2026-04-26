@@ -5,32 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>家人生日倒计时</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#f7f9fc;padding:20px;max-width:600px;margin:0 auto}
-h1{text-align:center;margin:20px 0;color:#333}
-.add-box{background:#fff;padding:15px;border-radius:12px;margin-bottom:20px;box-shadow:0 2px 5px #00000010}
-.add-box input{width:100%;padding:10px;margin:8px 0;border:1px solid #ddd;border-radius:8px;font-size:16px}
-.add-box button{width:100%;padding:10px;background:#ff4081;color:white;border:none;border-radius:8px;font-size:16px;cursor:pointer}
-.item{background:white;padding:16px;border-radius:12px;margin:10px 0;box-shadow:0 2px 5px #0001}
-.name{font-size:18px;font-weight:bold;margin-bottom:6px}
-.day{font-size:16px;color:#ff4081}
-.today{color:#00c853;font-weight:bold}
-.del{margin-top:8px;background:#ff5252;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:14px}
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 全局渐变好看背景 */
+body {
+  min-height: 100vh;
+  font-family: "微软雅黑", PingFang SC, sans-serif;
+  /* 温柔渐变背景 紫粉浅蓝 */
+  background: linear-gradient(135deg, #f0f4ff 0%, #ffeef8 100%);
+  padding: 30px 15px;
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+h1 {
+  text-align: center;
+  color: #2d3748;
+  margin-bottom: 30px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* 添加成员卡片 磨砂质感 */
+.add-box {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+  margin-bottom: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.add-box input {
+  width: 100%;
+  padding: 12px 15px;
+  margin: 10px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  font-size: 16px;
+  transition: 0.3s;
+  background: #fff;
+}
+
+.add-box input:focus {
+  outline: none;
+  border-color: #f472b6;
+  box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.2);
+}
+
+.add-box button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  background: linear-gradient(90deg, #f472b6, #fb7185);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.add-box button:hover {
+  opacity: 0.92;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(244, 114, 182, 0.3);
+}
+
+/* 成员列表卡片 */
+.item {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+  margin: 12px 0;
+  box-shadow: 0 6px 20px rgba(31, 38, 135, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  transition: 0.3s;
+}
+
+.item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(31, 38, 135, 0.12);
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 600;
+  color: #2d3748;
+  margin-bottom: 8px;
+}
+
+.day {
+  font-size: 17px;
+  color: #db2777;
+}
+
+.today {
+  color: #10b981;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.del {
+  margin-top: 12px;
+  background: #f87171;
+  color: #fff;
+  border: none;
+  padding: 7px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.del:hover {
+  background: #ef4444;
+}
 </style>
 </head>
 <body>
-<h1>🎂 家人生日倒计时</h1>
+<div class="container">
+  <h1>🎂 家人生日倒计时</h1>
 
-<div class="add-box">
-  <input type="text" id="name" placeholder="称呼：爸爸/姐姐/表弟/舅舅" />
-  <input type="date" id="birth" placeholder="生日" />
-  <button onclick="addPerson()">添加成员</button>
+  <div class="add-box">
+    <input type="text" id="name" placeholder="输入称呼：姐姐 / 弟弟 / 舅舅 / 表弟" />
+    <input type="date" id="birth" />
+    <button onclick="addPerson()">➕ 添加家庭成员</button>
+  </div>
+
+  <div id="list"></div>
 </div>
 
-<div id="list"></div>
-
 <script>
-// 本地存储
 let list = JSON.parse(localStorage.getItem('birthdayList')) || []
 
 function save(){
@@ -52,7 +166,7 @@ function render(){
   dom.innerHTML = ''
   list.forEach((p, index)=>{
     const days = getLeft(p.birth)
-    let txt = `还有 ${days} 天`
+    let txt = `还有 ${days} 天过生日`
     let cls = 'day'
     if(days === 0){
       txt = '🎉 今天生日快乐！'
@@ -71,7 +185,7 @@ function render(){
 function addPerson(){
   const name = document.getElementById('name').value.trim()
   const birth = document.getElementById('birth').value
-  if(!name || !birth) return alert('请填写完整')
+  if(!name || !birth) return alert('请完整填写称呼和生日')
   list.push({name, birth})
   document.getElementById('name').value = ''
   document.getElementById('birth').value = ''
